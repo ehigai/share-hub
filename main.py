@@ -10,7 +10,7 @@ auth = HTTPBasicAuth()
 
 # Change this!
 users = {
-    "class": generate_password_hash("class")
+    os.getenv("HOST"): generate_password_hash(os.getenv("PASSWORD"))
 }
 
 UPLOAD_FOLDER = 'uploads'
@@ -43,7 +43,7 @@ def download_file(filename):
 
 @app.route('/qr')
 def generate_qr():
-    url = "http://sharehub.junklab.top"
+    url = os.getenv("DOMAIN")
     
     qr = qrcode.QRCode(version=1, box_size=10, border=5)
     qr.add_data(url)
