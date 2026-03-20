@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+    <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+        ShareHub
+    </div>
+    <button class="btn-modal btn-modal-download" onclick="openQRModal()" style="padding: 0.5rem 1rem; border-radius: var(--radius-md);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><rect x="7" y="7" width="3" height="3"></rect><rect x="14" y="7" width="3" height="3"></rect><rect x="7" y="14" width="3" height="3"></rect><rect x="14" y="14" width="3" height="3"></rect></svg>
+        Invite Classmates
+    </button>
+</header>
+
+        <section class="upload-card">
+            <h2 style="margin-bottom: 0.5rem;">Upload Files</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 0.95rem;">Drag & drop or securely select a file to share.</p>
+            
+            <form class="upload-form" method="POST" enctype="multipart/form-data" action="/upload">
+                <div class="file-input-wrapper">
+                    <button type="button" class="btn-choose">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                        Choose File
+                    </button>
+                    <input type="file" name="file" id="file-input" required>
+                </div>
+                <div class="file-name-display" id="file-name-display">No file chosen</div>
+                <button type="submit" class="btn-upload" id="btn-upload">Upload</button>
+            </form>
+        </section>
+
+        <section>
+            <div class="files-header">
+                <h3>Available Files</h3>
+            </div>
+            
+            <div class="file-grid" id="file-grid">
+                {% if files %}
+                    {% for file in files %}
+                    <div class="file-item" data-filename="{{ file }}" onclick="openPreview(this.getAttribute('data-filename'))">
+                        <div class="file-icon-wrapper" data-filename="{{ file }}"></div>
+                        <div class="file-info">
+                            <div class="file-name" title="{{ file }}">{{ file }}</div>
+                            <div class="file-badge">FILE</div>
+                        </div>
+                        <div class="file-actions">
+                            <a href="/download/{{ file }}" class="icon-btn download" title="Download" onclick="event.stopPropagation();">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem; opacity: 0.6;"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                        <p>No files in the hub yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <div class="modal-overlay" id="preview-modal" onclick="closePreview(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">
+                    <span id="modal-icon" style="display: flex; align-items: center;"></span>
+                    <span id="modal-filename">filename.ext</span>
+                </div>
+                <div class="modal-actions">
+                    <a href="#" id="modal-download-btn" class="btn-modal btn-modal-download">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Download
+                    </a>
+                    <button class="btn-modal btn-modal-close" onclick="closePreview()">Close</button>
+                </div>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
